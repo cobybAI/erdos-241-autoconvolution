@@ -1,0 +1,5 @@
+exact step energy 210524566789707103465425676928033/366210937500000000000000000000000
+necessary atom bounds 20/207 27991409/86453218
+four-mode Rayleigh quotient exceeds 250000/114321
+verified integer identities on 558 B3 sets among 32767 nonempty subsets of [15]
+PASS. Finite checks only. No inference of a saving in the leading constant.

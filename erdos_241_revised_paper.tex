@@ -1,0 +1,641 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=20mm]{geometry}
+\usepackage{lmodern}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{enumerate}
+\usepackage[colorlinks=true,linkcolor=primary,citecolor=primary,urlcolor=primary]{hyperref}
+
+\definecolor{primary}{RGB}{24, 58, 92}
+\definecolor{disclosurebg}{RGB}{248, 247, 240}
+\definecolor{disclosureborder}{RGB}{140, 112, 32}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}Erd\H{o}s Problem \#241: Logarithmic Remainder and Equality Restrictions}
+\fancyhead[R]{\small\color{gray}GitHub Research Preprint}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\disclosurebox}[2]{%
+  \vspace{6pt}\noindent\fcolorbox{disclosureborder}{disclosurebg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{3pt}\small\textbf{\color{disclosureborder}#1}\\[3pt]#2\vspace{3pt}%
+    }%
+  }\vspace{6pt}%
+}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\T}{\mathbb{T}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\im}{\operatorname{Im}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\sinc}{\operatorname{sinc}_0}
+\newcommand{\Hilb}{\mathcal{H}}
+
+\title{\vspace{-1.2cm}\textbf{\color{primary}A Logarithmic Remainder Bound and Two Necessary Equality Restrictions for $B_3$ Sets in Erd\H{o}s Problem \#241}}
+\author{Public GitHub Research Preprint\\
+\small\textit{Mathematical Discovery: GPT-6.3 Astra \;\textbar\; Auditing \& Manuscript Preparation: Gemini}}
+\date{December 13, 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Let $F_3(N)$ denote the maximum cardinality of a $B_3$ subset of $\{1,\ldots,N\}$, that is, a subset whose unordered triples (including repetitions) have distinct sums. Let $\beta = \inf \int_{\R} |\widehat{f}|^4$ over probability densities $f$ supported on $I=[-1/2,1/2]$, and set $c=(2/\beta)^{1/3}$. Classical harmonic-analytic reductions yield $F_3(N) \le (c+o(1))N^{1/3}$.
+
+We establish three groups of results concerning this autoconvolution bound and its hypothetical equality regime. First (\textbf{Theorem~\ref{thm:log-remainder}}), we prove a quantitative modular pair-sum energy inequality with an explicit secondary logarithmic term; at modulus $q=1$ this yields the unconditional bound
+\[
+  F_3(N) \le c N^{1/3} + \left(\frac{4\sqrt{2/\beta}}{9\pi\sqrt{3}} + o(1)\right)\log N,
+\]
+and implies that any saturating sequence ($n^3/N \to 2/\beta$) covers all but $o(N)$ integers in $\{1,\ldots,N\}\setminus A$ with exactly two ordered representations as $a+b-c$. Combining this with a distributional cutoff (\textbf{Theorem~\ref{thm:cutoff}}) and sixth-moment control off a slowly growing major arc (\textbf{Theorem~\ref{thm:sixth-moment}}), any saturating sequence produces a stationary complex process $X$ with $|X|\le 2$ obeying a truncated third-order moment law determined by the unique symmetric energy-minimizing measure $\mu$.
+
+Second, we prove two necessary restrictions on any such equality process. \textbf{Theorem~\ref{thm:concentration}} establishes two-sided endpoint estimates for $\mu$ and shows that at the inner edge of either exterior band of the cubic residual $H=(|X|^2-2)X$, rescaled smooth observations at width $d$ vanish in probability while sharp-window and exponential-weight second moments stay $\asymp 1$, forcing every moment of order strictly above $2$ to diverge as $d\downarrow 0$. Translating this to the integer setting (\textbf{Corollary~\ref{cor:holes}}) shows that the exterior holes $O_{N,d} = \{k \in (N,(1+d)N] : k \notin A+A-A\}$ have vanishing relative Fourier $L^1$ norm in the iterated limit $\lim_{d\downarrow 0}\limsup_{N\to\infty}$. \textbf{Theorem~\ref{thm:atom}} proves that a family of compressed multiplication operators $T_\lambda = L_\lambda M_{|X|^2} L_\lambda$ must possess an atom at $2$ in its averaged spectral measure at $\1$, with mass $p$ satisfying an explicit profile inequality and the profile-independent rational enclosure $0.0966 < p < 0.324$.
+
+Third, we prove a four-mode counterexample (\textbf{Proposition~\ref{prop:counterexample}}) refuting a naive spectral shortcut, and an exact finite-site realizability theorem (\textbf{Proposition~\ref{prop:finite-sites}}) showing that no polynomial positivity test on finitely many widely separated sites can refute the truncated moment law. \textbf{This paper does not improve the leading constant $c$, does not decide whether an equality process exists, and does not resolve Erd\H{o}s Problem \#241.}
+\end{abstract}
+
+\disclosurebox{Verification Status, Release Scope, and AI-Involvement Disclosure}{%
+\textbf{Intended release:} This document is an unrefereed public GitHub research preprint and has not undergone external human peer review. \textbf{AI attribution:} Mathematical discovery and checkpoint derivations are credited to \textbf{GPT-6.3 Astra}; independent mathematical auditing, technical repairs, literature checks, and manuscript preparation are credited to \textbf{Gemini}. \textbf{Formal verification status:} Five supporting algebraic theorems in \texttt{AtomBounds.lean} (covering the cubic majorant, the algebraic bounds of Theorem~\ref{thm:atom}, and the shell moments of Proposition~\ref{prop:finite-sites}) have compiled in Lean~4/Mathlib using only standard axioms and no \texttt{sorryAx}. Exact rational and finite combinatorial checks in \texttt{verify.py} have been executed and passed. \textbf{All main analytic theorems (Theorems~\ref{thm:log-remainder}--\ref{thm:atom}, Corollary~\ref{cor:holes}, and Propositions~\ref{prop:counterexample}--\ref{prop:finite-sites}) remain formally unverified in a proof assistant.} Non-rigorous numerical explorations (\texttt{pairs.py}, \texttt{explore.py}, \texttt{numerics.txt}) are explicitly segregated in Section~\ref{sec:numerics} and play no role in any proof. No claim of improving the leading constant $c$, achieving a sharp remainder rate, or solving Erd\H{o}s Problem \#241 is made.}
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+\subsection{Background and Scope}
+For a positive integer $N$, let $F_3(N)$ denote the maximum cardinality of a $B_3$ set $A \subset \{1,\ldots,N\}$, meaning that all unordered triples $\{a,b,c\}$ with $a,b,c\in A$ (allowing repetitions) have distinct sums $a+b+c$. Erd\H{o}s Problem \#241 asks for the asymptotic behavior of $F_3(N)$, with the longstanding conjecture that $F_3(N) = (1+o(1))N^{1/3}$ \cite{Erdos241Index,Formal241}.
+
+Put $I := [-1/2,1/2]$, and define the $L^2$ autoconvolution constant
+\[
+  \beta := \inf \left\{ \int_{\R} |\widehat{f}(\xi)|^4 \, d\xi : f \text{ is a probability density supported on } I \right\},
+\]
+where we adopt $e(t) := \exp(2\pi i t)$ and $\widehat{f}(t) := \int_{\R} e(tx)f(x)\,dx$, using Lebesgue measure unless a measure is specified. Put $c := (2/\beta)^{1/3}$. Following Green's harmonic-analytic reduction \cite{Green2001} and rigorous enclosures of $\beta$ by White \cite{White2024} ($0.574636066 \le \beta \le 0.574642912$) and Rechnitzer \cite{Rechnitzer2026} (whose nonnegative-density lower endpoint begins $0.57463960715151959272$, giving $c \approx 1.51546116978632$), one has $F_3(N) \le (c+o(1))N^{1/3}$.
+
+In recent unrefereed preprints indexed on aiXiv \cite{Erdos241Index}, Yi~Yu \cite{Yu2026a,Yu2026b,Yu2026c} established leading-order modular pair-sum energy inequalities for $B_3$ sets with remainder $O((qn/N)^{1/4})$, including $E_q(A) \le (2/\beta + O((qn/N)^{1/4}))nN/q$ in \cite{Yu2026b} (where $\beta$ is denoted $\kappa$). The present preprint refines that modular-energy remainder from $O(s^{1/2})$ to $(\frac{4}{\pi\sqrt{3}}+o(1))s\log(1/s)$ (with $s = \sqrt{qn/N}$), deduces an explicit $O(\log N)$ secondary term for $F_3(N)$ at $q=1$, formalizes the passage from saturating $B_3$ sets to a stationary limiting process, establishes two necessary structural restrictions on any such equality process, and proves two obstructions ruling out naive approaches to a contradiction. We make clear what is \emph{not} proved: we do not strictly improve the leading constant $c$, do not claim that the $O(\log N)$ remainder rate or its constant is sharp, do not determine whether the limiting moment law is feasible, and do not solve Erd\H{o}s Problem \#241.
+
+\subsection{Logarithmic Remainder Bound and Passage to the Equality Process}
+For a $B_3$ set $A \subset \{1,\ldots,N\}$ of size $n$ and a positive integer modulus $q$, let $E_q := \sum_{r \pmod q} |\{(a,b)\in A^2 : a+b \equiv r \pmod q\}|^2$ denote the ordered modular pair-sum energy of $A$, and let $h_A(x) := |\{(a,b,c)\in A^3 : a+b-c = x\}|$.
+
+\begin{theorem}[Modular Energy Bound, Logarithmic Remainder, and Interior Coverage]
+\label{thm:log-remainder}
+Let $A \subset \{1,\ldots,N\}$ be a $B_3$ set of size $n \ge 1$, and let $q \ge 1$ be an integer modulus such that $s := \sqrt{qn/N} \to 0$ (i.e., $q = o(N/n)$). Put $\ell := \log(1/s)$. Then
+\begin{equation}
+  \frac{\beta q E_q}{2 n N} \le 1 + \left(\frac{4}{\pi\sqrt{3}} + o(1)\right) s\ell,
+  \label{eq:mod-energy}
+\end{equation}
+where the $o(1)$ term tends to $0$ as $s \to 0$ uniformly over $A$ and $q$. In particular, setting $q=1$ (where $E_1 = n^4$) yields the unconditional upper bound
+\begin{equation}
+  F_3(N) \le c N^{1/3} + \left(\frac{4\sqrt{2/\beta}}{9\pi\sqrt{3}} + o(1)\right)\log N \qquad (N \to \infty).
+  \label{eq:log-remainder}
+\end{equation}
+Furthermore, along any saturating sequence of $B_3$ sets with $n^3/N \to 2/\beta$, the centered empirical measures $\frac{1}{n}\sum_{a\in A}\delta_{a/N - 1/2}$ converge weakly to the unique symmetric energy-minimizing probability measure $\mu$ on $I$, and all but $o(N)$ integers $k \in \{1,\ldots,N\}\setminus A$ satisfy $h_A(k) = 2$.
+\end{theorem}
+
+On the circle $\T = \R/(2\pi\Z)$ with normalized Haar measure, define $Z(x) := n^{-1/2}\sum_{a\in A} e^{iax}$ and $U(x) := |Z(x)|^2$.
+
+\begin{theorem}[Distributional Cutoff and Off-Major-Arc Sixth Moment]
+\label{thm:cutoff}
+\label{thm:sixth-moment}
+Along any sequence of $B_3$ sets $A \subset \{1,\ldots,N\}$ with $n^3/N \to 2/\beta$:
+\begin{enumerate}[\rm(i)]
+  \item \emph{(Cutoff in distribution)} For every fixed $t > 4$, $\mathbb{P}(U > t) \to 0$ as $N \to \infty$.
+  \item \emph{(Sixth moment outside the major arc)} For every fixed $t > 4$ and every prescribed sequence $C_N \to \infty$ with $C_N = o(N)$, writing $D(C_N) := \{x \in \T : |x|/(2\pi) \le C_N/N\}$,
+  \[
+    \int_{\{U > t\} \setminus D(C_N)} U^3 \longrightarrow 0 \qquad (N \to \infty).
+  \]
+\end{enumerate}
+\end{theorem}
+
+Let $\mu$ be the unique minimizing probability measure on $I$ achieving Fourier $L^4$ energy $\beta$, with characteristic function $\phi(t) := \int_I e(tx)\,d\mu(x)$, and write $q := \mu*\mu$, $r := \mu^{*3}$, and $h := \mu^{*4}$. As shown in Section~\ref{sec:reduction}, Theorems~\ref{thm:log-remainder} and~\ref{thm:cutoff} imply that any saturating sequence produces a stationary complex process $X(t)$ ($t\in\R$) with $|X(t)|\le 2$ almost surely such that for $1 \le j \le 3$ and all $s_1,\ldots,s_j,t_1,\ldots,t_j \in \R$,
+\begin{equation}
+  \E\prod_{i=1}^j X(s_i)\overline{X(t_i)}
+  = \sum_{\pi\in S_j}\prod_{i=1}^j \phi(s_i - t_{\pi(i)})
+  - \1_{j=3}\,\frac{2}{\beta}\int_{\R} \prod_{i=1}^3 \phi(y+s_i)\overline{\phi(y+t_i)}\,dy,
+  \label{eq:moment-law}
+\end{equation}
+where the subtraction term is omitted for $j<3$.
+
+\subsection{Two Necessary Restrictions on Equality}
+For any stationary complex process $X$ with $|X|\le 2$ satisfying~\eqref{eq:moment-law} (independent of any arithmetic origin), put $U := |X|^2$, $H := (U-2)X$, and $V := U^2 - 2U$. By Lemma~\ref{lem:spectral-gap}, $r=\beta$ on $I$, $0\le r\le \beta$ everywhere, and $H$ splits orthogonally as $H = H_+ + H_-$ with spectral supports in $[1/2,3/2]$ and $[-3/2,-1/2]$ and no endpoint atoms. Let $E_J$ denote the spectral projection of the shift action onto frequencies in $J$.
+
+\begin{theorem}[Inner-Edge Concentration and Divergence of Higher Moments]
+\label{thm:concentration}
+Let $X$ be any stationary complex process with $|X|\le 2$ satisfying~\eqref{eq:moment-law} for the minimizing measure $\mu$.
+\begin{enumerate}[\rm(i)]
+  \item \emph{(Two-sided endpoint estimates)} For sufficiently small $d>0$,
+  \begin{equation}
+    \mu([1/2-d,1/2]) \asymp \sqrt{d}, \qquad
+    \beta - h(d) \asymp d, \qquad
+    \int_{1/2}^{1/2+d} 2r(x)\bigl(1-r(x)/\beta\bigr)\,dx \asymp d^{3/2}.
+    \label{eq:endpoint}
+  \end{equation}
+  \item \emph{(Vanishing in probability with nonvanishing $L^2$ norm)} After division by $d^{3/4}$, every fixed smooth observation of $H_+$ (or $\overline{H}_-$) at frequency scale $d$ above $1/2$ tends to $0$ in probability as $d\downarrow 0$. For the sharp window $Y_d := d^{-3/4} E_{[1/2,1/2+d]}H$ (at time $0$) and the exponentially weighted evaluation $C_d(i) := d^{-3/4}(e(-\cdot/2)H_+)(i/d)$,
+  \begin{equation}
+    Y_d \to 0 \text{ in probability}, \qquad \E|Y_d|^2 \asymp 1,
+    \label{eq:sharp-window}
+  \end{equation}
+  and analogously $C_d(i) \to 0$ in probability with $\E|C_d(i)|^2 \asymp 1$.
+  \item \emph{(Divergence of all moments above $2$)} For every $\epsilon > 0$,
+  \[
+    \lim_{d\downarrow 0} \E|Y_d|^{2+\epsilon} = +\infty, \qquad
+    \lim_{d\downarrow 0} \E|C_d(i)|^{2+\epsilon} = +\infty.
+  \]
+  In particular, no equality process has uniformly integrable normalized squared exterior power along any sequence $d_j \downarrow 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Exterior Holes Have Vanishing Relative Fourier $L^1$ Norm]
+\label{cor:holes}
+For a $B_3$ set $A \subset \{1,\ldots,N\}$ of size $n$ and $0<d<1/2$, define the right exterior holes
+\[
+  O_{N,d} := \{k \in \Z : N < k \le (1+d)N,\; k \notin A+A-A\}.
+\]
+Along any sequence of $B_3$ sets with $n^3/N \to 2/\beta$, one has for every fixed sufficiently small $d>0$:
+\[
+  \lim_{N\to\infty} \frac{|O_{N,d}|}{N}
+  = \frac{1}{\beta}\int_0^d \bigl(\beta - r(1/2+u)\bigr)\,du \asymp d^{3/2},
+\]
+and
+\begin{equation}
+  \lim_{d\downarrow 0}\,\limsup_{N\to\infty}\,
+  \frac{\displaystyle\int_0^1 \left|\sum_{k\in O_{N,d}} e(k\theta)\right|\,d\theta}{\sqrt{|O_{N,d}|}} = 0.
+  \label{eq:holes}
+\end{equation}
+The analogous statements hold at the left edge by reflection, up to shifting an endpoint by $1$. The order of limits is essential.
+\end{corollary}
+
+For our second restriction, let $M_f$ denote multiplication by $f$ on the shift probability space, let $\1$ be the constant unit vector, and for $\lambda \in I$ define
+\[
+  L_\lambda := E_{I-\lambda}, \qquad
+  S_\lambda := E_{(-\lambda,\infty)}, \qquad
+  T_\lambda := L_\lambda M_U L_\lambda, \qquad
+  K_\lambda := M_X S_\lambda M_{\overline{X}} - M_{\overline{X}} S_\lambda M_X.
+\]
+Average the spectral measures of the self-adjoint operators $T_\lambda$ at $\1$ over $\lambda \in I$ to obtain a probability measure $\nu_{\mathrm{avg}}$ on $[0,4]$, and let $p := \nu_{\mathrm{avg}}(\{2\})$ denote its atom mass at $2$. Define
+\[
+  D := \int_{\R} |x|\,q(x)\,dx, \qquad
+  L := \Tr(R^3), \qquad
+  a := 2 - 2D - \frac{2L}{\beta},
+\]
+where $R$ is the positive Hilbert--Schmidt integral operator on $L^2(I)$ with kernel $q(x-y)$.
+
+\begin{theorem}[Mandatory Spectral Atom at $2$]
+\label{thm:atom}
+For any stationary complex process $X$ with $|X|\le 2$ satisfying~\eqref{eq:moment-law}, one has $a > 0$ and the profile inequality
+\begin{equation}
+  \frac{D}{4} \;\le\; p \;\le\; \frac{1}{2}\!\left(1 - \frac{D^2}{a}\right).
+  \label{eq:atom-bounds}
+\end{equation}
+Moreover, using only exact inequalities and the certified rational bound $\beta < 23/40$ (independent of any numerical fit of $\mu$), one obtains
+\begin{equation}
+  0.0966 < p < 0.324.
+  \label{eq:atom-numeric}
+\end{equation}
+In particular, no operator model whose averaged spectral measure at $\1$ is atomless can realize~\eqref{eq:moment-law}.
+\end{theorem}
+
+\section{Proof of Theorem~\ref{thm:log-remainder}, Theorem~\ref{thm:cutoff}, and Passage to the Process}
+\label{sec:reduction}
+
+\subsection{Proof of Theorem~\ref{thm:log-remainder}}
+Let $A \subset \{1,\ldots,N\}$ be a $B_3$ set of size $n \ge 1$. Write $r_A(t) := |\{(a,b)\in A^2 : a-b=t\}|$, $h_A(x) := |\{(a,b,c)\in A^3 : a+b-c=x\}|$, and $R_A(t) := |\{(a,b,c,d)\in A^4 : a+b-c-d=t\}|$.
+
+\emph{Step 1: Combinatorial inequalities.} All nonzero ordered differences in $A$ are unique: if $a-b = a'-b' \ne 0$, then $a+b'+x = a'+b+x$ for any $x\in A$, so $\{a,b',x\} = \{a',b,x\}$ as multisets, forcing $a=a'$ and $b=b'$. Thus $r_A(0) = n$ and $r_A(t) \in \{0,1\}$ for $t\ne 0$. If $x\in A$, then $a+b-c=x \iff a+b=c+x \iff \{a,b\}=\{c,x\}$, giving $h_A(x) = 2n-1$. If $x\notin A$ and $a+b-c = a'+b'-c' = x$, then $a+b+c' = a'+b'+c$, so $\{a,b,c'\} = \{a',b',c\}$ as multisets; since $x\notin A$, neither $c\in\{a,b\}$ nor $c'\in\{a',b'\}$ can occur, forcing $c=c'$ and $\{a,b\}=\{a',b'\}$, whence $h_A(x) \le 2$. Consequently, for every $t\in\Z$ (including $t=0$),
+\begin{equation}
+  R_A(t) = \sum_{a\in A} h_A(a+t) \le (2n-1)r_A(t) + 2\bigl(n - r_A(t)\bigr) = 2n + (2n-3)r_A(t) \le 2n + 2nr_A(t).
+  \label{eq:RA-bound}
+\end{equation}
+Counting unordered triples in $[3,3N]$ gives $\binom{n+2}{3} \le 3N$, hence $n = O(N^{1/3})$, and the same estimate applies to every subinterval in terms of its length.
+
+\emph{Step 2: Modular autoconvolution lower bound.} Let $q \ge 1$ be an integer modulus, and let $f_r \ge 0$ ($r \in \Z/q\Z$) be measurable functions supported in a common interval of length $M > 0$ with masses $m_r := \int f_r$. Define the finite Fourier combinations $F_j := \sum_{r\in\Z/q\Z} e(-jr/q)f_r$ and $M_j := \int F_j$, and set $b := m * m * \tilde{m}$ on $\Z/q\Z$ and $E := \sum_r b_r m_r > 0$. Then $\widehat{b}(j) = |M_j|^2 M_j$ and $\sum_{j=0}^{q-1} |M_j|^4 = qE$ by finite Parseval. Consider the probability density $g(x) := E^{-1}\sum_r b_r f_r(x)$, supported in the same interval of length $M$. By finite Parseval and H\"older's inequality with exponents $(4/3, 4)$,
+\[
+  |\widehat{g}(\xi)| = \left|\frac{1}{qE}\sum_{j=0}^{q-1} \overline{\widehat{b}(j)}\,\widehat{F}_j(\xi)\right|
+  \le \frac{1}{qE}\left(\sum_{j=0}^{q-1} |M_j|^4\right)^{3/4}\left(\sum_{j=0}^{q-1} |\widehat{F}_j(\xi)|^4\right)^{1/4},
+\]
+whence $|\widehat{g}(\xi)|^4 \le (qE)^{-1}\sum_{j=0}^{q-1} |\widehat{F}_j(\xi)|^4$. Integrating over $\xi\in\R$ and applying the definition of $\beta$ after rescaling the support of length $M$ to length $1$ yields
+\begin{equation}
+  \sum_{j=0}^{q-1} \int_{\R} |\widehat{F}_j(\xi)|^4\,d\xi \ge \frac{\beta q E}{M}.
+  \label{eq:mod-beta}
+\end{equation}
+
+\emph{Step 3: Kernel smoothing and leading bound.} Fix a smooth nonnegative mass-$1$ kernel $k \in C_c^\infty([0,1])$, and put $k_H(x) := k(x/H)/H$, $W := k*k*\tilde{k}*\tilde{k}$, and $W_H(x) := W(x/H)/H$, where $H := Ns$ with $s := \sqrt{qn/N} \to 0$. Set $f_r(x) := \sum_{a\in A,\, a\equiv r\pmod q} k_H(x-a)$. All $f_r$ are supported in $[1, N+H]$, an interval of length $M = N+H-1 < N+H$, and here $E = E_q$. Put $P_j(\xi) := \sum_{a\in A} e(-a(\xi+j/q))$, $w(\xi) := |\widehat{k}(H\xi)|^4 = \widehat{W}_H(\xi)$, and
+\[
+  I := \sum_{j=0}^{q-1}\int_{\R} |P_j(\xi)|^4 w(\xi)\,d\xi, \qquad
+  J := \sum_{j=0}^{q-1}\int_{\R} |P_j(\xi)|^2 w(\xi)\,d\xi, \qquad
+  B := \frac{\beta q E_q}{N+H}.
+\]
+Because $|\widehat{F}_j(\xi)| = |P_j(-\xi)|\,|\widehat{k}(H\xi)|$, inequality~\eqref{eq:mod-beta} gives $B \le I$. By character orthogonality on $\Z/q\Z$ and Fourier inversion, $I = q\sum_{q\mid t} R_A(t)W_H(t)$ and $J = q\sum_{q\mid t} r_A(t)W_H(t)$. Since $q/H = q/(Ns) = s/n \to 0$ and $k \in C_c^\infty([0,1])$, Poisson summation gives $q\sum_{q\mid t} W_H(t) = 1 + \sum_{m\ne 0}|\widehat{k}(Hm/q)|^4 = 1 + O((q/H)^2) = 1 + O(s^2/n^2)$. Combining this with~\eqref{eq:RA-bound} and Cauchy--Schwarz (using $\int_{\R} w(\xi)\,d\xi = W(0)/H$) yields
+\begin{equation}
+  B \le I \le 2n + 2nJ + O(s^2/n), \qquad
+  J^2 \le I \cdot q\frac{W(0)}{H} = W(0)\frac{I}{n}\,s.
+  \label{eq:IJ-basic}
+\end{equation}
+From~\eqref{eq:IJ-basic} we immediately obtain $J = O(\sqrt{s})$, $I \le 2n(1 + O(\sqrt{s}))$, and $B/n \le 2 + O(\sqrt{s})$ as $s \to 0$. At $q=1$ ($E_1 = n^4$), this already gives $n \le (c+o(1))N^{1/3}$.
+
+\emph{Step 4: Logarithmic secondary term.} Set $D := I - B \ge 0$, $d := D/n \ge 0$, $\ell := \log(1/s)$, and $L := \sqrt{\ell}$. We assume $s$ is small enough that $L > 1$ and $sL^3 < 1$. We apply two smoothing perturbations to $\{f_r\}$:
+\begin{itemize}
+  \item \emph{Uniform smoothing:} Convolving each $f_r$ with the uniform density $u_{N/T}$ on $[0, N/T]$ ($T \ge 1$) enlarges the support length to $M + N/T \le (N+H)(1 + 1/T)$. By~\eqref{eq:mod-beta}, the fourth-power integral drops to at least $B/(1+1/T)$, so
+  \[
+    \sum_{j=0}^{q-1}\int_{\R} \bigl(1 - |\widehat{u}_{N/T}(\xi)|^4\bigr)|P_j(\xi)|^4 w(\xi)\,d\xi \le I - \frac{B}{1+1/T} \le D + \frac{B}{T}.
+  \]
+  For $N|\xi| > T$, $|\widehat{u}_{N/T}(\xi)| = |\sin(\pi N\xi/T)/(\pi N\xi/T)| \le \pi^{-1}$, so $1 - |\widehat{u}_{N/T}(\xi)|^4 \ge 1 - \pi^{-4}$.
+  \item \emph{Two-translate averaging:} Replacing each $f_r$ by $\frac{1}{2}(f_r(\cdot) + f_r(\cdot - vN))$ ($v \in (0,1]$) enlarges the support length to at most $(N+H)(1+v)$ and multiplies $|\widehat{F}_j(\xi)|^4$ by $\cos^4(\pi vN\xi)$, giving
+  \[
+    \sum_{j=0}^{q-1}\int_{\R} \bigl(1 - \cos^4(\pi vN\xi)\bigr)|P_j(\xi)|^4 w(\xi)\,d\xi \le D + vB.
+  \]
+\end{itemize}
+Integrate the second loss bound against $dv/v^2$ over $[sL, 1]$. For every $\xi$ in the mid-range $L \le N|\xi| \le 1/(sL^2)$, substituting $y = vN|\xi|$ shows that $[1/L, L] \subset [sLN|\xi|, N|\xi|]$, so the integrated multiplier is at least $C_L N|\xi|$, where
+\[
+  C_L := \int_{1/L}^L \frac{1 - \cos^4(\pi y)}{y^2}\,dy
+  = \int_{1/L}^L \left(\frac{1-\cos(2\pi y)}{2y^2} + \frac{1-\cos(4\pi y)}{8y^2}\right)dy
+  \longrightarrow \frac{3\pi^2}{4} =: C
+\]
+as $L \to \infty$ (via $\int_0^\infty (1-\cos(ay))y^{-2}\,dy = \pi a/2$). On the right-hand side, $\int_{sL}^1 (D+vB)v^{-2}\,dv \le D/(sL) + B\ell$. Hence
+\[
+  \sum_{j=0}^{q-1}\int_{\mathrm{mid}} N|\xi|\,|P_j(\xi)|^4 w(\xi)\,d\xi \le \frac{1}{C_L}\left(\frac{D}{sL} + B\ell\right).
+\]
+Split $J = J_{\mathrm{core}} + J_{\mathrm{mid}} + J_{\mathrm{tail}}$ according to $N|\xi| < L$, $L \le N|\xi| \le 1/(sL^2)$, and $N|\xi| > 1/(sL^2)$:
+\begin{itemize}
+  \item \emph{Core:} Since $w \le 1$ and $I = O(n)$, Cauchy--Schwarz gives $J_{\mathrm{core}}^2 \le I \cdot (2qL/N) \ll s^2 L$, so $J_{\mathrm{core}} = O(s\sqrt{L}) = o(s\ell)$.
+  \item \emph{Tail:} Applying the uniform-smoothing loss bound with $T = 1/(sL^2) \ge 1$ gives $I_{\mathrm{tail}} \ll D + BsL^2$. By Cauchy--Schwarz and $\sum_j \int w = qW(0)/H = O(s/n)$, we get $J_{\mathrm{tail}}^2 \ll (D + BsL^2)(s/n) = sd + O(s^2 L^2)$, so $J_{\mathrm{tail}} = O(\sqrt{sd} + sL) = O(\sqrt{sd}) + o(s\ell)$.
+  \item \emph{Mid-range:} Since $w \le 1$, $\sum_{j=0}^{q-1}\int_{\mathrm{mid}} \frac{w(\xi)}{N|\xi|}\,d\xi \le \frac{2q}{N}\log\bigl(\frac{1}{sL^3}\bigr) \le \frac{2q\ell}{N}$. Cauchy--Schwarz therefore yields
+  \[
+    J_{\mathrm{mid}}^2 \le \frac{2q\ell}{N C_L}\left(\frac{D}{sL} + B\ell\right)
+    = \frac{2}{C_L}\left(\frac{s\ell d}{L} + \frac{B}{n}\,s^2\ell^2\right),
+  \]
+  using $q/N = s^2/n$. Since $B/n \le 2 + O(\sqrt{s})$, taking square roots gives $J_{\mathrm{mid}} \le (2/\sqrt{C} + o(1))s\ell + O(\sqrt{s\ell d/L})$.
+\end{itemize}
+Substituting $J = J_{\mathrm{core}} + J_{\mathrm{mid}} + J_{\mathrm{tail}}$ into~\eqref{eq:IJ-basic} (written as $B/(2n) \le 1 + J - d/2 + O(s^2/n^2)$) gives
+\[
+  \frac{B}{2n} \le 1 + \left(\frac{2}{\sqrt{C}} + o(1)\right)s\ell + O\bigl(\sqrt{sd} + \sqrt{s\ell d/L}\bigr) - \frac{d}{2}.
+\]
+By AM--GM, the $O(\sqrt{sd} + \sqrt{s\ell d/L})$ terms are absorbed into $d/4$ at a cost of $O(s + s\ell/L) = o(s\ell)$. Since $2/\sqrt{C} = 4/(\pi\sqrt{3})$ and $B = \beta q E_q / (N(1+s))$, multiplying by $1+s$ yields
+\begin{equation}
+  \frac{\beta q E_q}{2nN} + \frac{d}{4} \le 1 + \left(\frac{4}{\pi\sqrt{3}} + o(1)\right)s\ell,
+  \label{eq:mod-defect}
+\end{equation}
+which proves~\eqref{eq:mod-energy} together with the retained defect term $d/4$.
+
+For~\eqref{eq:log-remainder}, let $q=1$ ($E_1 = n^4$). If $n < cN^{1/3}$ the bound holds trivially. If $n \ge cN^{1/3}$, then $n = (c+o(1))N^{1/3}$ by Step~3, so $s = \sqrt{n/N} = (1+o(1))\sqrt{c}N^{-1/3}$ and $\ell = (1+o(1))\frac{1}{3}\log N$. Using $(1+x)^{1/3} \le 1 + x/3$ for $x\ge 0$ in~\eqref{eq:mod-energy} gives
+\[
+  n \le cN^{1/3}\left(1 + \left(\frac{4}{3\pi\sqrt{3}} + o(1)\right)s\ell\right)
+  = cN^{1/3} + \left(\frac{4c^{3/2}}{9\pi\sqrt{3}} + o(1)\right)\log N,
+\]
+and $c^{3/2} = \sqrt{2/\beta}$ proves~\eqref{eq:log-remainder}.
+
+\emph{Step 5: Weak convergence and interior coverage.} Assume $q=1$ and $n^3/N \to 2/\beta$. Rescale $\frac{1}{n}\sum_{a\in A} k_H(\cdot - a)$ onto $[0,1]$ to obtain a probability density $g$ of Fourier $L^4$ energy $(N+H)I/n^4$. Set $\eta := |1 - \beta n^3/(2N)| + s\ell \to 0$. By~\eqref{eq:mod-defect}, $d = O(\eta)$, so $I = B + O(n\eta)$ and $\int |\widehat{g}|^4 = \beta + O(\eta)$. By weak compactness, Fatou's lemma, and uniqueness of the minimizer $\mu$ (established in Section~\ref{sec:equality-law}), the centered empirical laws of $A$ converge weakly to $\mu$.
+
+Mix $g$ with the uniform density $u = \1_{[0,1]}$ via $g_\theta := (1-\theta)g + \theta u$ with $\theta := \sqrt{\eta} \in (0,1)$. Writing $\delta := \widehat{u} - \widehat{g}$, we have $\|\delta\|_4 = O(1)$, so expanding $\beta \le \int |\widehat{g} + \theta\delta|^4$ yields
+\[
+  \beta \le \int |\widehat{g}|^4 + 4\theta\left(\int_0^1 (g*g*\tilde{g})(y)\,dy - \int |\widehat{g}|^4\right) + O(\theta^2).
+\]
+Since $\int |\widehat{g}|^4 = \beta + O(\eta)$ and $\theta = \sqrt{\eta}$, it follows that $\int_0^1 (g*g*\tilde{g}) \ge \beta - O(\sqrt{\eta})$. Undoing the rescaling expresses this integral as $n^{-3}\sum_{k\in\Z} h_A(k)\alpha_k$, where $\alpha_k \in [0,1]$ is supported on $[-2H, N+2H+1]$. Outside $[1,N]$, there are $O(H) = O(Ns)$ integers with $h_A(k)\le 2$, contributing $O(s) = O(\sqrt{\eta})$; on $A$, $h_A(k) = 2n-1$, contributing $O(1/n)$. Since $2N/n^3 = \beta + O(\eta)$ and $h_A(k) \le 2$ on $\{1,\ldots,N\}\setminus A$,
+\[
+  \frac{1}{n^3}\sum_{k\in \{1,\ldots,N\}\setminus A} \bigl(2 - h_A(k)\bigr) \le O\bigl(\sqrt{\eta} + 1/n\bigr).
+\]
+Hence at most $O(N\sqrt{\eta} + n^2) = o(N)$ integers in $\{1,\ldots,N\}\setminus A$ have $h_A(k) < 2$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:cutoff}(i): Cutoff in Distribution}
+On $\T = \R/(2\pi\Z)$ with normalized Haar measure, recall $Z(x) = n^{-1/2}\sum_{a\in A} e^{iax}$, $U = |Z|^2$, $H = (U-2)Z$, and $V = U^2 - 2U$. Set $' := N^{-1}d/dx$, let $\Hilb$ be the Hilbert transform with Fourier multiplier $-i\sgn(k)$, let $\Lambda := \Hilb\partial$ (multiplier $|k|/N$), and let $P$ select strictly positive modes $k>0$. By $B_3$ multiset uniqueness, the first three moments of $U$ are $1$, $2-1/n$, and $6 - 9/n + 4/n^2$. Thus $\|H\|_2 = O(1)$, and $\|Z\|_6, \|Z'\|_6 = O(1)$ by Bernstein's inequality.
+
+Split $H = H_- + H_0 + H_+$ into frequency bands $k\le 0$, $1\le k\le N$, and $k>N$. The $k$-th Fourier coefficient of $H_0$ is $(h_A(k) - 2n\1_A(k))/n^{3/2}$. By interior coverage (Theorem~\ref{thm:log-remainder}), replacing each numerator by $2$ incurs $o(1)$ error in $L^2(\T)$. The remaining normalized Dirichlet sum $2n^{-3/2}\sum_{k=1}^N e^{ikx}$ tends to $0$ in every $L^p(\T)$ for $1\le p < 2$ by the bound $\min(N, 1/|\sin(x/2)|)$ (while retaining nonvanishing $L^2$ mass, treated in part~(ii)).
+
+Put $J := H_+\overline{Z}$, $K := \overline{H}_- Z$, and $A_+ := H_+\overline{Z}' + \overline{H}_- Z'$. Since $H_0 = o_{L^{12/7}}(1)$ and $Z, Z' = O_{L^6}(1)$ (with $\frac{7}{12} + \frac{1}{6} = \frac{3}{4}$), the Riesz projection theorem and H\"older's inequality yield
+\[
+  J,\, K = PV + o_{L^{4/3}}(1), \qquad A_+ = P(V/2 - U)' + o_{L^{4/3}}(1).
+\]
+For any smooth bounded nondecreasing function $f \in C^\infty([0,\infty))$ with $f(0)=0$ and $uf'(u), \sqrt{u}f'(u) \in L^\infty$, multiply the exact identity $UA_+ = JZ\overline{Z}' + K\overline{Z}Z'$ by $f'(U)$ and integrate over $\T$. The $o_{L^{4/3}}(1)$ errors pair with $O_{L^4}(1)$ factors (since $Z'\in L^6 \subset L^4$). Taking imaginary parts (using $\im(PW) = \frac{1}{2}\Hilb W$ for real $W$) and integrating $\int (\Hilb V)(f(U))'$ by parts on $\T$ gives
+\begin{equation}
+  \int_{\T} \bigl(f(U) + \tfrac{1}{2}Uf'(U)\bigr)\Lambda V = \int_{\T} Uf'(U)\Lambda U + o(1),
+  \label{eq:lambda-identity}
+\end{equation}
+where the $o(1)$ depends only on $\|uf'\|_\infty$ and $\|\sqrt{u}f'\|_\infty$.
+
+Fix $t_0 > 4$, and set $\delta := \min\bigl((t_0-4)/2,\, 1\bigr) \in (0,1]$ and $t := t_0 - \delta > 4$, so that $t + \delta = t_0$. Choose a fixed smooth nondecreasing cutoff $\chi \in C^\infty(\R)$ with $\chi(s) = 0$ for $s \le 0$ and $\chi(s) = 1$ for $s \ge 1$, put $\chi_\delta(u) := \chi((u-t)/\delta)$, and define
+\[
+  f_\delta(u) := \int_0^u \frac{2t^2}{s^3}\,\chi_\delta(s)\,ds \qquad (u \ge 0).
+\]
+Because $\chi_\delta \equiv 0$ on $[0,t]$ with $t > 4$, $f_\delta \in C^\infty([0,\infty))$ is smooth, bounded, and nondecreasing with $f_\delta \equiv 0$ on $[0,t]$ and
+\[
+  0 \le u f_\delta'(u) = \frac{2t^2}{u^2}\chi_\delta(u) \le 2, \qquad
+  0 \le \sqrt{u} f_\delta'(u) = \frac{2t^2}{u^{5/2}}\chi_\delta(u) \le \frac{2}{\sqrt{t}} < 1
+\]
+uniformly in $\delta$, so~\eqref{eq:lambda-identity} applies to $f_\delta$ with an $o(1)$ error as $N \to \infty$ that is uniform in $\delta$. Put $g_\delta(u) := f_\delta(u) + \frac{1}{2}u f_\delta'(u)$ and $b_\delta(u) := u f_\delta'(u)$. Direct differentiation gives
+\[
+  g_\delta'(u) = \frac{2t^2}{u^3}\chi_\delta(u) + \frac{d}{du}\!\left(\frac{t^2}{u^2}\chi_\delta(u)\right) = \frac{t^2}{u^2}\chi_\delta'(u) \ge 0 \qquad (u \ge 0),
+\]
+so $g_\delta \in C^\infty([0,\infty))$ is smooth and nondecreasing, vanishes identically on $[0,t]$, and is constant on $[t_0,\infty)$:
+\[
+  g_\delta(u) = 1 - c_\delta \qquad (u \ge t_0), \qquad
+  c_\delta := \int_t^{t+\delta} \frac{2t^2}{s^3}\bigl(1-\chi_\delta(s)\bigr)\,ds.
+\]
+Here $0 \le c_\delta \le \int_t^{t+\delta} (2t^2/s^3)\,ds = 1 - t^2/(t+\delta)^2 \le 2\delta/t \le 1/2$, so $1/2 \le 1-c_\delta \le 1$ and $0 \le g_\delta(u) \le 1$ everywhere. Furthermore, $2g_\delta - b_\delta = 2f_\delta$ is smooth and nondecreasing.
+
+For any real-valued $a, d \in C^\infty(\T)$, Lipschitz continuity gives $|a(x)-a(y)| \le \|a'\|_\infty |x-y|_{\T}$ and $|d(x)-d(y)| \le \|d'\|_\infty |x-y|_{\T}$ (where $|x-y|_{\T} \in [0,\pi]$ is the circle distance), while $\sin(|x-y|_{\T}/2) \ge |x-y|_{\T}/\pi$. Hence the kernel integrand below is uniformly bounded on $\T^2$ off the diagonal. Substituting $y = x - \theta$, applying Parseval in $x$, and integrating $\int_{\T} (1-\cos(k\theta))\sin^{-2}(\theta/2)\,\frac{d\theta}{2\pi} = 2|k|$ (the Fej\'er kernel identity) via Fubini's theorem (justified since $\sum_{k\in\Z}|k||\widehat{a}(k)||\widehat{d}(k)| < \infty$) yields the exact bilinear representation
+\begin{equation}
+  \int_{\T} a\,\Lambda d
+  = \frac{1}{4N}\iint_{\T^2} \frac{\bigl(a(x)-a(y)\bigr)\bigl(d(x)-d(y)\bigr)}{\sin^2((x-y)/2)}\,\frac{dx}{2\pi}\frac{dy}{2\pi}.
+  \label{eq:lambda-bilinear}
+\end{equation}
+We keep $\delta > 0$ fixed, so $f_\delta(U), g_\delta(U), U, V \in C^\infty(\T)$ and~\eqref{eq:lambda-bilinear} applies directly with bounded integrands (no singular-kernel limit $\delta\downarrow 0$ is needed). Since $2g_\delta - b_\delta = 2f_\delta$ is nondecreasing, $(f_\delta(U(x))-f_\delta(U(y)))(U(x)-U(y)) \ge 0$ everywhere, so~\eqref{eq:lambda-bilinear} yields $\int_{\T} (2g_\delta(U) - b_\delta(U))\Lambda U = 2\int_{\T} f_\delta(U)\Lambda U \ge 0$, i.e., $\int_{\T} b_\delta(U)\Lambda U \le 2\int_{\T} g_\delta(U)\Lambda U$. Next, for any $u,v \ge 0$: if $u,v \le t$, then $g_\delta(u) - g_\delta(v) = 0$; otherwise $\max(u,v) > t$, so $u+v > t$, and monotonicity of $g_\delta$ gives
+\[
+  \bigl(g_\delta(u) - g_\delta(v)\bigr)\bigl(V(u) - V(v)\bigr)
+  = \bigl(g_\delta(u) - g_\delta(v)\bigr)(u-v)(u+v-2)
+  \ge (t-2)\bigl(g_\delta(u) - g_\delta(v)\bigr)(u-v) \ge 0.
+\]
+Integrating against the nonnegative kernel in~\eqref{eq:lambda-bilinear} gives $\int_{\T} g_\delta(U)\Lambda V \ge (t-2)\int_{\T} g_\delta(U)\Lambda U \ge 0$. Combining this with~\eqref{eq:lambda-identity} and $\int_{\T} b_\delta(U)\Lambda U \le 2\int_{\T} g_\delta(U)\Lambda U$ yields
+\[
+  (t-4)\int_{\T} g_\delta(U)\Lambda U \le o(1) \qquad (N \to \infty)
+\]
+with nonnegative left-hand side, hence $\int_{\T} g_\delta(U)\Lambda U = o(1)$ since $t > 4$.
+
+For fixed $R > 0$ (and $N$ large enough that $R/N < \pi$), let $U_R(x) := \frac{N}{2R}\int_{-R/N}^{R/N} U(x-y)\,dy$ be the shift average of $U$ over $[-R/N, R/N]$. Symmetrizing in $(x,y)$ and comparing $\frac{\pi N}{2R}\1_{|x-y|_{\T} \le R/N} \le \frac{\pi R}{2}\cdot\frac{1}{4N\sin^2((x-y)/2)}$ (since $\sin^2((x-y)/2) \le R^2/(4N^2)$ for $|x-y|_{\T} \le R/N$) against~\eqref{eq:lambda-bilinear} gives
+\[
+  0 \le \int_{\T} g_\delta(U)(U - U_R) \le \frac{\pi R}{2}\int_{\T} g_\delta(U)\Lambda U = o_R(1) \qquad (N \to \infty).
+\]
+By uniqueness of nonzero differences,
+\[
+  \|U_R - 1\|_2^2 = \frac{1}{n^2}\sum_{a\ne b\in A} \sinc^2\!\left(\frac{R(a-b)}{N}\right), \qquad \sinc(z) := \frac{\sin z}{z}.
+\]
+Pairs with $|a-b| < N/\sqrt{R}$ contribute $O(R^{-1/6})$ in the limit by the local triple count, while all remaining pairs contribute at most $1/R$, so $\limsup_{N\to\infty}\|U_R - 1\|_2 = O(R^{-1/12})$. Because $g_\delta \equiv 0$ on $[0,t]$, $0 \le g_\delta \le 1$ everywhere, and $g_\delta(u) = 1-c_\delta \ge 1/2$ on $[t_0,\infty)$, we have
+\begin{align*}
+  \tfrac{1}{2}(t-1)\mathbb{P}(U > t_0)
+  &\le (t-1)(1-c_\delta)\mathbb{P}(U > t_0)
+  \le \int_{\T} g_\delta(U)(U - 1) \\
+  &= \int_{\T} g_\delta(U)(U - U_R) + \int_{\T} g_\delta(U)(U_R - 1)
+  \le o_R(1) + \|U_R - 1\|_2.
+\end{align*}
+Sending $N \to \infty$ and then $R \to \infty$ proves $\mathbb{P}(U > t_0) \to 0$ for every fixed $t_0 > 4$. \qed
+
+\subsection{Proof of Theorem~\ref{thm:cutoff}(ii): Sixth Moment Outside the Major Arc}
+Let $C_N \to \infty$ with $C_N = o(N)$. In circle coordinates $\theta = x/(2\pi)$, choose $b_N \to \infty$ slowly enough that $b_N^3 \le C_N$ and the three nested arcs $D_i := \{|\theta| \le b_N^i/N\}$ ($i=1,2,3$) all capture the same limiting integral of $U^3$. Indeed, for each fixed $M > 0$, substituting $y = N\theta$ and using weak convergence of the empirical measure to $\mu$ gives $\int_{|\theta|\le M/N} U^3 \to (2/\beta)\int_{-M}^M |\phi(y)|^6\,dy$; incrementing the integer parameter only after all three errors fall below its reciprocal ensures $\|U\1_{D_3\setminus D_1}\|_3 = o(1)$.
+
+Fix $t > 4$ and set $B := \{U > t\}\setminus D_3$, $m := \int_B U^3$, $u := U\1_B$, and $v := U\1_{D_1}$. Part~(i) gives $|B| = o(1)$. The central band $H_0$ satisfies $\|\1_B H_0\|_2 = o(1)$ because the squared normalized Dirichlet tail outside $D_3$ is $O(b_N^{-3})$, and $\|\1_B Z\|_2 = o(1)$, whence $\|\1_B(H_+ + H_-)\|_2^2 = m + o(1)$.
+
+Let $P_\pm$ select strictly positive and negative modes, and let $Q_\pm$ select $k>N$ and $k\le 0$. Exact frequency support gives $H_\pm = Q_\pm(ZP_\pm U)$. All projections $P_\pm, Q_\pm$ are uniformly bounded on $L^p(\T)$ ($1<p<\infty$) by modulation of the Riesz projection, and from an arc of radius $a$ to the complement of radius $b \ge 2a$ ($b<1/4$), each $L^p$ operator norm is $O_p((a/b)^{1-1/p})$ by the inverse-distance kernel bound (via Abel regularization of the geometric series) and H\"older. Decomposing $U = u + v + U\1_{D_3\setminus D_1} + U\1_{(B\cup D_3)^c}$:
+\begin{itemize}
+  \item $U\1_{(B\cup D_3)^c}$ is bounded, giving bounded $L^3$ output (via $L^6$ for both factors) and hence $o(1)$ norm in $L^2(B)$;
+  \item $U\1_{D_3\setminus D_1}$ is $o(1)$ in $L^3$ before multiplication;
+  \item $P_\pm v$ is $o(1)$ in $L^3$ outside $D_2$, and the output from inside $D_2$ has $o(1)$ leakage onto $B \subset D_3^c$;
+  \item for $P_\pm u$, multiplying by $Z\1_{D_1}$ has $o(1)$ leakage onto $B$, $Z\1_{D_3\setminus D_1}$ is $o(1)$ in $L^6$, and $Z$ is bounded outside $B\cup D_3$, giving bounded $L^3$ output and hence $o(1)$ norm in $L^2(B)$.
+\end{itemize}
+Thus $\1_B H_\pm = \1_B Q_\pm(\1_B Z P_\pm u) + o_{L^2}(1)$. Dropping the outer restriction $\1_B$ and using orthogonality of $Q_+$ and $Q_-$ gives
+\[
+  m \le \int_{\T} u\bigl(|P_+ u|^2 + |P_- u|^2\bigr) + o(1)
+  = \frac{2}{3}m - a\int_{\T} u^2 + \frac{a^3}{3} + o(1)
+  \le \frac{2}{3}m + o(1),
+\]
+where $a := \int_{\T} u$. Here $|P_+ u|^2 + |P_- u|^2 = \frac{1}{2}((u-a)^2 + (\Hilb u)^2)$, integrating $\re((u+i\Hilb u)^3)$ (whose mean is $a^3$ by analytic approximation in $L^3$) yields $\int u(\Hilb u)^2 = \frac{1}{3}m - \frac{1}{3}a^3$, and Cauchy--Schwarz gives $a\int u^2 \ge a^3 \ge a^3/3$. Hence $m = o(1)$, proving part~(ii) outside the requested major arc $D(C_N) \supset D_3$. \qed
+
+\subsection{Passage to the Stationary Limiting Process}
+For a uniform random $\theta \in [0,1)$, consider the shifted sums $e(-z/2)Z(2\pi(\theta + z/N))$ multiplied by an independent uniform phase on the unit circle. This process is stationary in $z\in\R$. Uniform sixth-moment bounds on the fields and their $z$-derivatives yield tightness in $C(\R)$ on compact intervals via H\"older's inequality and the fundamental theorem of calculus, so a subsequence converges in law locally uniformly to a stationary continuous complex process $X(z)$. Theorem~\ref{thm:cutoff}(i) gives $|X(z)|\le 2$ simultaneously at all rational $z$, and continuity extends the bound to $\R$.
+
+Multiset matching yields the Gaussian pairing sums in~\eqref{eq:moment-law} for balanced degrees $1\le j \le 3$ up to $O(1/n)$ from diagonal repetitions. Removing a slowly growing central arc $|\theta| \le C_N/N$ has negligible effect at degrees $1$ and $2$ (using $|Z|\le \sqrt{n}$). At degree $3$, rescaling $y = N\theta$ on this arc produces precisely the subtraction integral in~\eqref{eq:moment-law} (first on fixed intervals, then diagonally; the integrals converge absolutely by H\"older). On the complement of the major arc, Theorem~\ref{thm:cutoff}(ii) (with arc radius reduced by the largest fixed shift) controls every shifted sixth-power tail, and AM--GM bounds mixed tails by their sum, giving uniform integrability off the major arc. Removing the arc does not alter the weak limit, establishing~\eqref{eq:moment-law} for every fixed tuple.
+
+\section{The Equality Law and Spectral Calculus}
+\label{sec:equality-law}
+
+The infimum $\beta$ over probability densities on $I$ equals the infimum over probability measures on $I$ (by smoothing with a short uniform interval and rescaling). Weak compactness and Fatou's lemma give existence of a minimizer $\mu$; strict convexity of $z\mapsto |z|^4$, continuity of characteristic functions, and Fourier uniqueness give uniqueness; reflection symmetry then forces $\mu$ to be symmetric, so $\phi(t) = \int_I e(tx)\,d\mu(x)$ is real and even. Since $\int |\phi|^4 = \beta < \infty$ and $\widehat{q} = \phi^2$, $q = \mu*\mu$ is an $L^2$ probability density on $[-1,1]$ with $\|q\|_2^2 = \beta$, and $\mu$ has no atoms.
+
+We work on the canonical shift probability space of the law of $X$ and let $E_J$ denote the spectral projection of translation onto frequencies in a Borel set $J\subset\R$, with $e(t\xi)$ giving the time evolution. Mean-square continuity follows from $\E[X(s)\overline{X(t)}] = \phi(s-t)$; convolving with a Schwartz reproducing kernel equal to $1$ on $I$ in frequency yields a continuous version with $|X(t)|\le 2$ everywhere almost surely. The shift action is strongly continuous on $L^2$; multiplying an $L^2$ observable of compact spectrum by a bounded band-limited observable adds their spectral supports (by testing tempered paths against Schwartz functions off the support, or by smooth spectral approximation), and half-line projections on unbounded intervals follow by $L^2$ truncation.
+
+\begin{lemma}[Spectral Measures, H\"older Regularity, and Spectral Gap]
+\label{lem:spectral-gap}
+Under~\eqref{eq:moment-law}, the spectral measures of $U=|X|^2$ and $H=(U-2)X$ are respectively
+\begin{equation}
+  \delta_0 + q(x)\,dx, \qquad 2r(x)\bigl(1 - r(x)/\beta\bigr)\,dx.
+  \label{eq:spectral-measures}
+\end{equation}
+Moreover, $r \in C^{0,1/2}(\R)$, $\beta - h(t) \ll |t|$, $r = \beta$ on $I$, and $0\le r\le \beta$ everywhere. Consequently, $H = H_+ + H_-$ splits orthogonally onto $[1/2,3/2]$ and $[-3/2,-1/2]$ without endpoint atoms, and both $H_+, H_-$ are bounded.
+\end{lemma}
+
+\begin{proof}
+For $U$,~\eqref{eq:moment-law} at $j=2$ gives $\E[U(s)U(t)] = 1 + |\phi(s-t)|^2$, transforming to $\delta_0 + q(x)\,dx$. For $H = |X|^2 X - 2X$, the four Gaussian pairings with an internal contraction cancel with the cross and linear terms, leaving $2\phi(s-t)^3$; the subtraction in~\eqref{eq:moment-law} at $j=3$ is $(2/\beta)$ times the autocorrelation of $\phi^3 \in L^2$, transforming to $(2/\beta)r^2$ by Plancherel. Positivity of the spectral measure gives $r \le \beta$ almost everywhere.
+
+Averaging $\mu$ with its translate by $v\in(0,1)$ gives a measure on an interval of length $1+v$, whose fourth-power Fourier energy is at least $\beta/(1+v)$, so $\int (1-\cos^4(\pi v\xi))|\phi(\xi)|^4\,d\xi \le \beta v$. Taking $v = 1/(4R)$ ($R\ge 1$) yields $\int_{R\le|\xi|\le 2R}|\phi|^4 \ll R^{-1}$, hence $\int_{R\le|\xi|\le 2R}|\phi|^3 \ll R^{-1/2}$ by H\"older. Dyadic summation against $\min(2,2\pi|t||\xi|)$ proves $r \in C^{0,1/2}(\R)$, and against $1-\cos(2\pi t\xi)$ proves $\beta - h(t) \ll |t|$. First variation of $\mu$ toward any smooth probability density on $I$ yields $r \ge \beta$ on $I$, so $r = \beta$ on $I$ and $0\le r\le \beta$ everywhere. Thus $H$ has spectral support in $[-3/2,-1/2] \cup [1/2,3/2]$ without endpoint atoms, and a smooth multiplier separating the two bands shows $H_+, H_-$ are bounded.
+\end{proof}
+
+Write $P := E_{(0,\infty)}$. The products $H_+\overline{X}$ and $\overline{H}_- X$ have spectrum in $[0,2]$ and no zero-frequency component (for any bounded invariant $W$, $WX$ has spectrum in $I$ and is orthogonal to $H_+$), and likewise for products with $X'$. Projecting $H\overline{X} = \overline{H}X = V$ and $H\overline{X}' + \overline{H}X' = (V/2-U)'$ onto $(0,\infty)$ yields
+\begin{equation}
+  J := H_+\overline{X} = \overline{H}_- X = PV, \qquad
+  H_+\overline{X}' + \overline{H}_- X' = \frac{1}{2}J' - (PU)'.
+  \label{eq:proj-identities}
+\end{equation}
+
+\section{Proof of Theorem~\ref{thm:concentration} and Corollary~\ref{cor:holes}}
+\label{sec:thm1}
+
+\subsection{Step 1: Two-Sided Endpoint Estimates}
+By Plancherel and Lemma~\ref{lem:spectral-gap}, $\|q - q(\cdot-d)\|_2^2 = 2(\beta - h(d)) \ll d$, so the rightmost strip $[1-2d,1]$ of $q$ has squared $L^2$ mass $O(d)$. Since $[1/2-d,1/2]^2$ sums into $[1-2d,1]$, Cauchy--Schwarz gives $\mu([1/2-d,1/2])^2 \le \int_{1-2d}^1 q \ll d$, hence $\mu([1/2-d,1/2]) \ll \sqrt{d}$.
+
+For the lower bound, suppose along a sequence $d\downarrow 0$ that $\mu([1/2-2d,1/2]) = o(\sqrt{d})$. Fix a smooth cutoff $0\le\chi\le 1$ supported in $[-2,2]$ equal to $1$ on $[-1,1]$, set $\nu := \chi((x-1/2)/d)\mu$, and translate $\nu$ left by $d$ to obtain a probability measure $\mu + \Delta$ supported on $[-1/2, 1/2-d]$ (length $1-d$, for $d<1/3$). Put $w := \widehat{\Delta}$ and $m := \nu(\R) = o(\sqrt{d})$. Then $|w(\xi)| \ll m\min(1,d|\xi|)$, and for $L\ge 2$, $\int_{|\xi|>L/d}|w|^4 \ll d/L$: writing $\widehat{\nu} = \phi * \widehat{\chi}_d$ (with $|\widehat{\chi}_d(\zeta)| = d|\widehat{\chi}(d\zeta)|$), the part $|\eta|>L/(2d)$ of $\phi$ has $L^4$ norm $O((d/L)^{1/4})$ by dyadic summation and Young's inequality, while the part $|\eta|\le L/(2d)$ satisfies $\int_{|\eta|\le R}|\phi| \ll R^{1/2}$ and yields pointwise bound $C_M d(1+d|\xi|)^{-M}(L/d)^{1/2}$, whose fourth-power integral over $|\xi|>L/d$ is $O(d/L)$ for $M\ge 2$. On $|\xi|\le L/d$, $\int |w|^4 \ll (L/d)m^4 = o_L(d)$ and $\int |\phi|^2|w|^2 \ll m^2(1+\log L) = o_L(d)$ (using $\int_{R\le|\xi|\le 2R}|\phi|^2 \ll 1$); on $|\xi|>L/d$, both integrals are $O(d/L)$ by Cauchy--Schwarz. The linear variation $4\int r\,d\Delta$ vanishes since $r\equiv \beta$ on $I$ and $\Delta(I)=0$, and the remaining terms are $O(\int |\phi|^2|w|^2 + \int |w|^4)$. Sending $d\downarrow 0$ and then $L\to\infty$ gives energy $\beta + o(d)$, contradicting $\beta/(1-d)$. Thus $\mu([1/2-d,1/2]) \asymp \sqrt{d}$.
+
+Consequently, $\int_{1-d}^1 q \ge \mu([1/2-d/2,1/2])^2 \gg d$, so $2(\beta-h(d)) \ge d^{-1}(\int_{1-d}^1 q)^2 \gg d$, giving $\beta - h(d) \asymp d$. In $\beta - h(d) = \int_I (\beta - r(x+d))\,d\mu(x)$, only $x\in[1/2-d,1/2]$ (mass $\asymp \sqrt{d}$) contributes, so $\beta - r \gg \sqrt{d}$ at some point of $[1/2,1/2+d]$. By $r\in C^{0,1/2}$, at least half this deficit persists on a subinterval of length $\gg d$, and $r\ge\beta/2$ there for small $d$, proving~\eqref{eq:endpoint}. We also record $q([-d,d]) \ll d\log(2/d)$ by majorizing $\1_{[-d,d]}(x)$ by a multiple of $\exp(-\pi x^2/d^2)$ and summing $\int_{R\le|\xi|\le 2R}|\phi|^2 \ll 1$ against $d\exp(-\pi d^2\xi^2)$.
+
+\subsection{Step 2: Upper Half-Plane Identity and Tightness}
+Put $A(t) := e(t/2)X(t)$, $B(t) := e(t/2)\overline{X}(t)$, $C(t) := e(-t/2)H_+(t)$, and $D(t) := e(-t/2)\overline{H}_-(t)$ (local to this proof; conjugation is on $\R$ before continuation). All four admit entire extensions, and~\eqref{eq:proj-identities} yields
+\begin{equation}
+  J = CB = DA, \qquad 2\pi i J = CB' + DA' - \frac{1}{2}J' + (PU)'.
+  \label{eq:uhp-identity}
+\end{equation}
+On $\mathbb{H} = \{\im z > 0\}$, define $A_d(z) := d^{-1/4}A(z/d)$, $B_d(z) := d^{-1/4}B(z/d)$, $C_d(z) := d^{-3/4}C(z/d)$, and $D_d(z) := d^{-3/4}D(z/d)$. By~\eqref{eq:endpoint} on dyadic intervals, all four have locally bounded second moments on $\mathbb{H}$; the submean inequality for $|F|^2$, Markov's inequality, compact exhaustion, and Montel's theorem give joint tightness for locally uniform convergence (including derivatives via Cauchy's formula). Moreover,
+\[
+  \E\bigl|d^{-1}(PU)'(z/d)\bigr|^2
+  = 4\pi^2 d^{-2}\int_{x>0} x^2\exp(-4\pi x\im z/d)q(x)\,dx \ll d\log(2/d),
+\]
+so $d^{-1}(PU)'(z/d) \to 0$ locally uniformly in probability on $\mathbb{H}$. Dividing~\eqref{eq:uhp-identity} at $z/d$ by $d$ (using $J(z/d) = dC_d(z)B_d(z)$) gives $C_d B_d = D_d A_d \to 0$ locally uniformly in probability on $\mathbb{H}$.
+
+\subsection{Step 3: Excluding an Identically Zero Factor}
+Pass to a subsequential joint limit $(A_\infty,B_\infty,C_\infty,D_\infty)$ and a vague limit $\sigma$ on $[0,\infty)$ of the rescaled pushforwards $d^{-1/2}\mu(1/2-d\,\cdot)$. By~\eqref{eq:endpoint}, $\sigma([0,R]) \asymp \sqrt{R}$ for every $R>0$, so $\sigma(\{0\})=0$ and $\supp(\sigma)$ accumulates at $0$. The limiting covariance kernel $K(z,w) = \int_0^\infty e((z-\overline{w})x)\,d\sigma(x)$ of $B_d$ is strictly positive definite on any $k$ points $z_j = j+i$ ($1\le j \le k$), since a nonzero polynomial in $e(x)$ cannot vanish on $\supp(\sigma)$.
+
+Equation~\eqref{eq:moment-law} at $j=2$ implies the Gaussian fourth-moment rule for complex linear observations of $B$ (closing finite linear combinations of real translates in $L^2$). Whitening $(B_d(z_1),\ldots,B_d(z_k))$ by the fixed inverse square root of $(K(z_j,z_\ell))$ gives a sum of squared moduli $S_d$ with $\E[S_d] \to k$ and $\operatorname{Var}(S_d) \to k$. Passing to the limit $S$, Fatou's lemma gives $\E[(S-k)^2] \le k$, so $\mathbb{P}(B_\infty \equiv 0) \le \mathbb{P}(S=0) \le 1/k$ for every $k$. Hence $B_\infty \not\equiv 0$ (and symmetrically $A_\infty \not\equiv 0$) almost surely. By the identity theorem for holomorphic functions, $C_\infty \equiv 0$ and $D_\infty \equiv 0$ almost surely, so $C_d, D_d \to 0$ locally uniformly in probability along the full limit $d\downarrow 0$, whereas $\E|C_d(i)|^2 \asymp 1$ and $\E|D_d(i)|^2 \asymp 1$ by~\eqref{eq:endpoint}.
+
+\subsection{Step 4: Real Windows, Divergence, and Weighted Estimate}
+For any $g \in C_c^\infty(\R)$, the normalized observation of $C$ at time $0$ with multiplier $g(x/d)$ is an integral of $C_d(t+i)$ against a Schwartz kernel in $t$ with multiplier $g(u)\exp(2\pi u)$ on $\supp(g)$; truncating in $t$ and using the $L^1$ kernel tail with the $L^2$ bound on $C_d(t+i)$ shows it tends to $0$ in probability. Because the normalized spectral density of $C_d$ on compact scaled intervals is $O(\sqrt{u})$ by~\eqref{eq:spectral-measures} and $r\in C^{0,1/2}$, approximating $\1_{[0,1]}$ by $g \in C_c^\infty$ incurs arbitrarily small $L^2$ error uniformly in $d$, proving~\eqref{eq:sharp-window}. For any $M > 0$ and $\epsilon > 0$, $\E[|Y_d|^2\1_{|Y_d|\le M}] \to 0$, so $\liminf_{d\downarrow 0}\E|Y_d|^{2+\epsilon} \ge M^\epsilon \liminf_{d\downarrow 0}\E|Y_d|^2 \gg M^\epsilon$; letting $M\to\infty$ proves divergence for $Y_d$ and likewise for $C_d(i)$.
+
+At height $1/d$, the derivative of a bounded nonnegative-spectrum field is uniformly $O(d)$ by Poisson extension, while $\|C'(i/d)\|_2 = O(d^{7/4})$ from its spectral integral. Hence $\|CB'\|_2, \|DA'\|_2, \|J'\|_2 = O(d^{7/4})$ at $i/d$, and dividing~\eqref{eq:uhp-identity} by $d$ yields
+\begin{equation}
+  \E|C_d(i)B_d(i)|^2 = \E|D_d(i)A_d(i)|^2 \ll d\log(2/d).
+  \label{eq:weighted-bound}
+\end{equation}
+This completes the proof of Theorem~\ref{thm:concentration}. \qed
+
+\subsection{Proof of Corollary~\ref{cor:holes}}
+Fix $0<d<1/2$. For $k \in (N,(1+d)N]$, we have $k\notin A$, so $h_A(k) \in \{0,2\}$ except for at most $n^2$ diagonal values $k = 2a-b$ (where $h_A(k)=1$). Thus $\1_{O_{N,d}}(k) = 1 - \frac{1}{2}h_A(k)$ away from at most $n^2$ points. Weak convergence of $\frac{1}{n^3}\sum_{a,b,c\in A}\delta_{(a+b-c)/N-1/2}$ to $r(x)\,dx$ (continuous) and $n^3/(2N) \to 1/\beta$ give $|O_{N,d}|/N \to \frac{1}{\beta}\int_0^d(\beta-r(1/2+u))\,du \asymp d^{3/2}$ by~\eqref{eq:endpoint}.
+
+For~\eqref{eq:holes}, write $\sum_{k\in O_{N,d}} e(k\theta) = \sum_{N<k\le(1+d)N} e(k\theta) - \frac{1}{2}\sum_{N<k\le(1+d)N} h_A(k)e(k\theta) + E_{\mathrm{diag}}(\theta)$. The full strip has $L^1$ norm $O(\log N)$ (Dirichlet kernel) and $\|E_{\mathrm{diag}}\|_1 \le \|E_{\mathrm{diag}}\|_2 = O(n)$ (Parseval), both $o(\sqrt{|O_{N,d}|})$. Passing to a path-limit subsequence as in Section~\ref{sec:reduction}, the centered cubic residual has coefficients $e(k\theta)(h_A(k)-2n\1_A(k))/n^{3/2}$ up to a common phase. Smooth frequency filters supported strictly above $1/2$ pass to the limit in $L^1$ (truncating the Schwartz time kernel and using uniform $L^2$ bounds via Minkowski). Approximating $\1_{(1/2,1/2+d]}$ from inside with boundary layers of width $\epsilon$ gives squared $L^2$ error $O((\epsilon N+1)/n^3)$ at finite $N$ (since $h_A\le 2$) and vanishing limiting error by~\eqref{eq:spectral-measures}. Thus $\frac{1}{2n^{3/2}}\int_0^1|\sum_{N<k\le(1+d)N}h_A(k)e(k\theta)|\,d\theta \to \frac{1}{2}d^{3/4}\E|Y_d|$, while $\sqrt{|O_{N,d}|}/n^{3/2} \to \sqrt{\frac{1}{2}\int_0^d(\beta-r(1/2+u))\,du} \asymp d^{3/4}$. Because the proof of Theorem~\ref{thm:concentration} depends only on the common moments~\eqref{eq:moment-law}, $\sup \E|Y_d| \to 0$ as $d\downarrow 0$ uniformly over all putative path limits $X$. Applying the fixed-width limit along a subsequence attaining each $\limsup_{N\to\infty}$ yields~\eqref{eq:holes}. \qed
+
+\section{Proof of Theorem~\ref{thm:atom}: Mandatory Spectral Atom at \texorpdfstring{$2$}{2}}
+\label{sec:thm2}
+
+\subsection{Range Inclusion and Lower Bound}
+Let $\Sigma_{\mathrm{pp}} \subset \R$ denote the at most countable set of eigenfrequencies (point spectrum) of the strongly continuous unitary shift group on the separable Hilbert space $L^2(\Omega)$, and define the countable exceptional set
+\[
+  \Lambda_{\mathrm{exc}} := \bigl\{\lambda \in I : -\lambda \in \Sigma_{\mathrm{pp}} \text{ or } \tfrac{1}{2}-\lambda \in \Sigma_{\mathrm{pp}} \text{ or } -\tfrac{1}{2}-\lambda \in \Sigma_{\mathrm{pp}}\bigr\}.
+\]
+Fix $\lambda \in I \setminus \Lambda_{\mathrm{exc}}$ and suppress the subscript $\lambda$, measuring input frequencies shifted by $+\lambda$. Since $\supp(\widehat{X}), \supp(\widehat{\overline{X}}) \subset [-1/2,1/2]$: on shifted frequencies $< -1/2$, $M_{\overline{X}}$ and $M_X$ map strictly below $-\lambda$ and are annihilated by $S = E_{(-\lambda,\infty)}$; on shifted frequencies $> 1/2$, they map strictly above $-\lambda$ where $S$ acts as the identity, so $K = M_X M_{\overline{X}} - M_{\overline{X}} M_X = 0$. Since $\pm 1/2 - \lambda \notin \Sigma_{\mathrm{pp}}$ and $K$ is self-adjoint, $K = L_\lambda K L_\lambda$. Moreover, $0 \le S \le 1$ gives $-T \le K \le T$ on $\operatorname{ran}(L_\lambda)$.
+
+With $Q := U-2$, $L_\lambda M_Q K L_\lambda = L_\lambda(M_H S M_{\overline{X}} - M_{\overline{H}} S M_X)L_\lambda$. In $H = H_+ + H_-$ and $\overline{H} = \overline{H}_- + \overline{H}_+$, the positive exterior bands $H_+, \overline{H}_-$ push frequencies from $(-\lambda,\infty)$ strictly above $1/2-\lambda$, hence are annihilated by $L_\lambda$. For the remaining $H_-, \overline{H}_+$, replacing $S$ by $1$ adds $E_{(-\infty,-\lambda]}$: frequencies $< -\lambda$ are pushed strictly below $-1/2-\lambda$ and annihilated by $L_\lambda$, while $-\lambda \notin \Sigma_{\mathrm{pp}}$ contributes nothing (strict exclusions follow first with a positive margin and then by strong convergence of projections). Hence $L_\lambda M_Q K L_\lambda = L_\lambda(M_{H_-}M_{\overline{X}} - M_{\overline{H}_+}M_X)L_\lambda = 0$ by the conjugate of~\eqref{eq:proj-identities}. Therefore
+\[
+  (T_\lambda - 2)K_\lambda = 0, \qquad K_\lambda^2 \le 4\,\1_{\{2\}}(T_\lambda) \qquad (\lambda \in I \setminus \Lambda_{\mathrm{exc}}).
+\]
+
+On the constant vector $\1$, $K_\lambda\1 = XS_\lambda\overline{X} - \overline{X}S_\lambda X$ has frequency kernel $\1_{v<\lambda} - \1_{u>-\lambda}$ in $(u,v) \in I^2$. Its mean vanishes by symmetry of $\mu$ (which is atomless, so $F(\lambda) := \mu([-1/2,\lambda])$ obeys $F(-\lambda) = 1 - F(\lambda)$), and the second Wick pairing gives $\|K_\lambda\1\|_2^2 = 2F(\lambda)(1-F(\lambda))$. Integrating over $\lambda\in I$ (which ignores the countable null set $\Lambda_{\mathrm{exc}}$) yields $D = \int_I \|K_\lambda\1\|_2^2\,d\lambda \le 4p$, proving $p \ge D/4$.
+
+\subsection{First Three Moments and Polynomial Certificate}
+The first three moments $m_j := \int_I \langle T_\lambda^j\1,\1\rangle\,d\lambda$ of the averaged spectral measure $\nu_{\mathrm{avg}}$ are
+\begin{equation}
+  m_1 = 1, \qquad m_2 = 2 - D, \qquad m_3 = 6 - 6D - \frac{2L}{\beta}.
+  \label{eq:three-moments}
+\end{equation}
+Indeed, $m_1 = \E[U] = 1$, and $m_2 = \int_I \|L_\lambda U\|_2^2\,d\lambda = 1 + \int_{-1}^1 (1-|x|)q(x)\,dx = 2 - D$. For $m_3 = \int_I \E[U(0)|L_\lambda U(0)|^2]\,d\lambda$, expand the third joint moment of $U$ via~\eqref{eq:moment-law} with a smooth compactly supported multiplier $\ell$ in place of $L_\lambda$: the constant term averages to $1$; each of the three pair terms averages to $1-D$; each of the two cyclic terms involves three independent $\mu$-samples $b_1,b_2,b_3$ with allowed $\lambda$-length $1 - (\max b_i - \min b_i)$, averaging to $1 - \frac{3}{2}D$ (since the three-sample range equals half the sum of pairwise distances), giving Gaussian sum $1 + 3(1-D) + 2(1-\frac{3}{2}D) = 6-6D$. For the negative correction in~\eqref{eq:moment-law}, the three factors $|\phi|^2$ have transform $q$ and the common time integral forces zero frequency sum, yielding before its prefactor $-2/\beta$ the trace $\int_{I^3} q(x-y)q(y-z)q(z-x)\,dx\,dy\,dz = \Tr(R^3) = L$. (Rigorously, approximate $q$ in $L^2$ by compactly supported smooth functions: triple products converge in $L^1$ by Cauchy--Schwarz and Young, inverse transforms converge in $L^3$ by interpolation, and passing $\ell \to \1_{I-\lambda}$ follows by dominated convergence since $U$ is bounded.)
+
+Testing $\nu_{\mathrm{avg}}$ against the cubic polynomial $P_b(x) := \frac{1}{2}x(1-b(2-x))^2$ (which satisfies $P_b \ge 0$ on $[0,4]$ and $P_b(2)=1$) gives $p \le \frac{1}{2}(1 - 2bD + b^2 a)$ for all $b\in\R$, where $a = 4m_1 - 4m_2 + m_3 = 2 - 2D - 2L/\beta$. Since $D>0$, necessarily $a>0$, and choosing $b = D/a$ yields~\eqref{eq:atom-bounds}.
+
+\subsection{Profile-Independent Rational Enclosure}
+Cauchy--Schwarz against $(1-|x|/s)_+$ gives $1 - D/s \le \sqrt{2s\beta/3}$; setting $s = 2/(3\beta)$ yields $D \ge 2/(9\beta)$. Since $R \ge 0$ on $L^2(I)$ (as $\langle Rf,f\rangle = \int |\widehat{f}|^2|\phi|^2 \ge 0$), its top eigenvalue is at least $\langle R\1,\1\rangle = 1-D$, so $L = \Tr(R^3) \ge (1-D)^3$.
+
+With $B := 23/40 = 0.575$, we have $\beta < B$ both from White's published enclosure \cite{White2024} and from the exact rational 1024-cell step-density certificate verified in \texttt{verify.py} (which yields exact step energy $210524566789707103465425676928033 / 366210937500000000000000000000000 \approx 0.5748724 < 23/40$ using integer weights $w_i$ rounded from $10^9\arccos(1-2i/1024)/\pi$). Put $y := 1-D$ and $y_0 := 1 - 2/(9B) = 127/207$. Then $0 < y \le y_0$ and $a \le 2y - 2y^3/B$. On $(0,y_0]$, $g(y) := (1-y)^2/(2y - 2y^3/B)$ is strictly decreasing because the negative numerator of $g'(y)$ has the sign of $h_B(y) := B(1+y) - (3-y)y^2$, which is concave on $[0,1]$ and positive at $y=0$ and $y=y_0$. Substituting $y=y_0$ and $\beta < B$ yields
+\[
+  0.0966 < \frac{20}{207} = \frac{1}{18B} \le p \le \frac{27991409}{86453218} < 0.324.
+\]
+The algebraic steps of this subsection (together with the cubic majorant) are formally verified in Lean~4 (\texttt{AtomBounds.lean}). \qed
+
+\section{Refutations, Obstructions, and Diagnostic Explorations}
+\label{sec:refutations}
+
+\subsection{A Certified Four-Mode Counterexample}
+\begin{proposition}[Four-Mode Counterexample to a Spectral Shortcut]
+\label{prop:counterexample}
+Let $t \in (-3.61, -3.60)$ be the unique root of $P(t) := t^3 + 3t^2 - 3t - 3 = 0$ in that interval, put $b := 6 + 3t + 3t^2$, $w := (1,t,t,1)$, and define (under uniform translation modulo $8$)
+\[
+  X(x) := \sqrt{\frac{2}{b}}\sum_{j=0}^3 w_j\,e\!\left(\frac{(j-3/2)x}{4}\right).
+\]
+Then $\supp(\widehat{X}) \subset I$, $|X(x)| < 2$ for all $x\in\R$, and $P_I((|X|^2-2)X) = 0$, yet $P_I M_{|X|^2} P_I$ has an eigenvalue strictly greater than $2$.
+\end{proposition}
+
+\begin{proof}
+We have $P(-3.61) < 0 < P(-3.60)$ and $P'(t) = 3((t+1)^2 - 2) > 0$ on $(-\infty,-1-\sqrt{2}) \supset (-3.61,-3.60)$, yielding a unique root $t \in (-3.61,-3.60)$. The frequencies of $X$ are $\{\pm 1/8, \pm 3/8\} \subset I$, and all other cubic frequencies of $|X|^2 X$ have modulus $\ge 5/8 > 1/2$. The unscaled compression of multiplication by $|\sum_j w_j e((j-3/2)x/4)|^2$ to these four modes is the real symmetric Toeplitz matrix with first row $(2+2t^2, 2t+t^2, 2t, 1)$, which maps $w$ to $(3+6t^2+t^3, 6t+3t^2+3t^3, 6t+3t^2+3t^3, 3+6t^2+t^3) = bw$, proving $P_I((|X|^2-2)X) = 0$ after scaling by $2/b$. With $s = \cos^2(\pi x/4) \in [0,1]$, $|X(x)|^2 = \frac{8}{b}s(4s-3+t)^2$ attains its maximum at $s = (3-t)/12 \in (0,1)$, equal to $8(3-t)^3/(27b) < 4$ ($\approx 2.499$). Testing the scaled Toeplitz matrix on $(1,1,-1,-1)$ gives Rayleigh quotient $2(\frac{3}{2}+\frac{5}{2}t^2-t)/b > 250000/114321 > 2$ ($\approx 2.201$). All inequalities follow strictly from $t\in(-3.61,-3.60)$ (and are verified in exact rational arithmetic in \texttt{verify.py}).
+\end{proof}
+
+\subsection{Exact Limitation on Finite-Site Polynomial Searches}
+\begin{proposition}[Finite-Site Realizability at Large Spacings]
+\label{prop:finite-sites}
+Fix an integer $k \ge 1$ and assume $0 \le r \le \beta$ (necessary by~\eqref{eq:spectral-measures}). There exists $R_k < \infty$ such that whenever $s_1,\ldots,s_k \in \R$ satisfy $\min_{i\ne j}|s_i-s_j| > R_k$, the truncated moment law~\eqref{eq:moment-law} restricted to $\{s_1,\ldots,s_k\}$ admits a representing probability measure on $\{z\in\C : |z|\le 2\}^k$. In particular, no nonnegative polynomial in the available moment space separates these data.
+\end{proposition}
+
+\begin{proof}
+At a single site,~\eqref{eq:moment-law} prescribes moments $(1,2,m)$ for $u=|X|^2$, where $m := 6 - (2/\beta)\int r^2 \in (4,6)$ (strictness follows from continuity of $r$, $r=\beta$ on $I$, $r\to 0$ outside $I$, and $\int r = 1$). The two laws $\nu_1 = \frac{1}{2}\delta_0 + \frac{1}{2}\delta_2$ (moments $1,2,4$) and $\nu_2 = \frac{9}{10}\delta_{2/3} + \frac{1}{10}\delta_4$ (moments $1,2,20/3$; verified in Lean~4) admit a strict convex combination realizing $(1,2,m)$ with positive mass on all four nodes $\{0,2/3,2,4\}$. Attaching an independent uniform phase and taking the $k$-fold product $\Pi_k$ yields a moment point in the relative interior of the polydisc moment cone: any nonnegative polynomial $Q$ vanishing on $\supp(\Pi_k)$ averages over phases to a polynomial of degree $\le 3$ in each squared radius vanishing on $\{0,2/3,2,4\}^k$, which vanishes identically by repeated univariate interpolation, forcing $Q\equiv 0$ by continuity and nonnegativity. As $\min_{i\ne j}|s_i-s_j|\to\infty$, $\phi(s)\to 0$ (Riemann--Lebesgue) and all multi-site subtraction integrals in~\eqref{eq:moment-law} vanish uniformly (approximating $\phi$ in $L^6$ by compactly supported functions and applying H\"older), so the target moment vector converges to that of $\Pi_k$ and enters the relative interior once spacings exceed $R_k$.
+\end{proof}
+
+\subsection{Non-Rigorous Diagnostic Computations and Structural Obstacles}
+\label{sec:numerics}
+The following exploratory computations and observations are \emph{non-rigorous} and play no role in any proof above; they are recorded strictly to clarify the remaining obstacles to improving $c$:
+\begin{enumerate}[\rm(1)]
+  \item \emph{Numerical profile estimates (\texttt{numerics.txt}):} An eight-term arcsine-weighted discretization suggests $D \approx 0.40405$, $L \approx 0.219$, and $p \in (0.101, 0.311)$. Because discrete energies can lie below $\beta$, this is not a certified bound; only~\eqref{eq:atom-numeric} is certified.
+  \item \emph{Nearby-pair NNLS and quadrature models (\texttt{pairs.py}, \texttt{explore.py}):} Nonnegative least-squares fits on $13$ symmetry-reduced balanced degree-$3$ coordinates for nearby pairs reported residuals $< 10^{-12}$ for shifts $1/8 \le \Delta \le 8$, while at $1/32, 1/16$ residuals fell below quadrature-grid drift ($1.84\times 10^{-6}$). Power-iteration explorations of filtered quadratic forms ($L^*L - (2/\beta)B^*B$ and $L^*L - B^*B/\beta$) yielded sampled quotients near $1.99$. No SDP solver was used and neither feasibility nor infeasibility is proved.
+  \item \emph{Why Theorem~\ref{thm:concentration} and Corollary~\ref{cor:holes} do not yet yield a contradiction:} A scalar variable equal to $d^{-1/2}$ with probability $d$ and $0$ otherwise has unit second moment while tending to $0$ in probability, illustrating why~\eqref{eq:sharp-window} does not contradict~\eqref{eq:spectral-measures} without higher-moment control beyond sixth order. Similarly, a consecutive interval of $m$ integers has Fourier $L^1$ norm $O(\log m) = o(\sqrt{m})$, so any contradiction from~\eqref{eq:holes} must exploit the additive structure of $O_{N,d}$ rather than cardinality alone.
+\end{enumerate}
+
+\section{Limitations, Verification Boundaries, and Open Directions}
+\label{sec:limitations}
+
+\begin{itemize}
+  \item \textbf{Status of Erd\H{o}s Problem \#241:} The unconditional bound remains $F_3(N) \le cN^{1/3} + O(\log N)$ with $c = (2/\beta)^{1/3}$; neither an improvement in $c$ nor a resolution of the conjecture $F_3(N) = (1+o(1))N^{1/3}$ is achieved.
+  \item \textbf{Verification boundaries:} Table~\ref{tab:verification} separates formally verified, computationally checked, analytically proved (unformalized), and heuristic components.
+  \item \textbf{Next decisive tests:} (a) Establish an arithmetic lower bound $\int_0^1|\sum_{k\in O_{N,d}} e(k\theta)|\,d\theta \ge c_0\sqrt{|O_{N,d}|}$ along some $d\downarrow 0$ with $c_0 > 0$ independent of $d$ (respecting the order of limits in~\eqref{eq:holes}); (b) exploit~\eqref{eq:weighted-bound} together with mixed eighth-order control to obtain uniform integrability of $|Y_d|^2$; (c) combine the spectral projection $P_\lambda := \1_{\{2\}}(T_\lambda)$ (satisfying $P_\lambda K_\lambda = K_\lambda$, $T_\lambda P_\lambda = 2P_\lambda$, $0\le P_\lambda\le T_\lambda/2$, $P_\lambda\le 1$) across frequency cuts with positivity of mixed Gram matrices.
+\end{itemize}
+
+\begin{table}[!htbp]
+\centering
+\caption{Verification status of all mathematical and computational components.}
+\label{tab:verification}
+\small
+\begin{tabularx}{\linewidth}{>{\raggedright\arraybackslash}p{3.9cm} >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Component} & \textbf{Status} & \textbf{Scope and Limitations} \\
+\midrule
+\texttt{AtomBounds.lean} (5 theorems) & Formally verified (Lean~4) & Standard axioms only, no \texttt{sorryAx}; verifies algebraic consequences (majorant, atom bounds, shell moments) taking analytic inputs as hypotheses. \\
+\texttt{verify.py} (rational / finite) & Executed \& passed & Exact rational 1024-cell bound ($\beta < 23/40$), rational atom interval $(20/207,\; 27991409/86453218)$, four-mode counterexample, and all $32{,}767$ subsets of $[15]$ ($558$ $B_3$ sets). \\
+Theorems~\ref{thm:log-remainder}--\ref{thm:atom}, Cor.~\ref{cor:holes}, Props.~\ref{prop:counterexample}--\ref{prop:finite-sites} & Analytically proved (unformalized) & Audited by Gemini in this preprint; not formalized in Lean~4 and not externally peer-reviewed. \\
+\texttt{pairs.py}, \texttt{explore.py}, \texttt{numerics.txt} & Non-rigorous diagnostic & Numerical explorations only; no certified bounds or feasibility decisions. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{9}\sloppy
+
+\bibitem{Green2001}
+B.~Green,
+\textit{The number of squares and $B_h[g]$ sets},
+Acta Arithmetica \textbf{100} (2001), 365--390.
+[https://doi.org/10.4064/aa100-4-6]
+
+\bibitem{White2024}
+E.~P.~White,
+\textit{An optimal $L^2$ autoconvolution inequality},
+Canadian Mathematical Bulletin \textbf{67} (2024), 108--121.
+[https://doi.org/10.4153/S0008439523000565]
+
+\bibitem{Rechnitzer2026}
+A.~Rechnitzer,
+\textit{The first 128 digits of an autoconvolution inequality},
+arXiv:2602.07292 (2026), Theorem~1.
+[https://arxiv.org/pdf/2602.07292\#page=16]
+
+\bibitem{Erdos241Index}
+\textit{Erd\H{o}s Problem \#241: $B_3$ sets maximum size (problem index)},
+aiXiv (accessed December 13, 2026).
+\url{https://aixiv.online/problems/erdos-241}
+
+\bibitem{Yu2026a}
+Y.~Yu,
+\textit{Erd\H{o}s Problem 241: A sharper modular energy bound and a conditional upper bound for $B_3$ sets},
+aiXiv:2612.00774 (December 1, 2026; unrefereed preprint), Zenodo DOI:10.5281/zenodo.24718953.
+[https://aixiv.online/abs/2612.00774]
+
+\bibitem{Yu2026b}
+Y.~Yu,
+\textit{Erd\H{o}s Problem 241: A sharper modular energy bound and an explicit occupancy threshold for $B_3$ sets},
+aiXiv:2612.00905 (December 1, 2026; unrefereed preprint), Zenodo DOI:10.5281/zenodo.24732468.
+[https://aixiv.online/abs/2612.00905]
+
+\bibitem{Yu2026c}
+Y.~Yu,
+\textit{Erd\H{o}s Problem 241: An improved modular energy bound for $B_3$ sets},
+aiXiv:2612.01375 (December 3, 2026; unrefereed preprint), Zenodo DOI:10.5281/zenodo.24765695.
+[https://aixiv.online/abs/2612.01375]
+
+\bibitem{Formal241}
+Google DeepMind,
+\textit{Formal Conjectures: Erd\H{o}s Problem 241 (\texttt{241.lean})},
+GitHub repository.
+[https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/241.lean]
+
+\end{thebibliography}
+
+\end{document}
